@@ -1,9 +1,9 @@
 ---
-name: motion-choreography
+name: domo
 description: Architect fluid, reversible, zero-lag scroll choreography and smooth-scrolling systems for React and Next.js websites using Lenis and GSAP ScrollTrigger. Use this skill whenever the user asks for smooth scroll, Framer-style fluid scrolling, parallax depth, scroll-linked reveals, masked heading animations, sticky storytelling sections, cinematic page rhythm, or fixing laggy/jittery scroll animations — even if they don't mention Lenis or ScrollTrigger by name.
 ---
 
-# Motion Choreography
+# DOMO — Motion Choreography
 
 Design motion that feels **physical, continuous, and calm** — never a pile of identical fade-ins and never a laggy virtual scroller fighting the browser.
 

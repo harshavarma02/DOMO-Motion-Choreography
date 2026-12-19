@@ -1,24 +1,8 @@
-<svg width="256" height="256" viewBox="0 0 256 256" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="motion-choreography logo">
-  <defs>
-    <linearGradient id="mc-bg" x1="24" y1="20" x2="232" y2="236" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#111318"/>
-      <stop offset="100%" stop-color="#07080B"/>
-    </linearGradient>
-    <linearGradient id="mc-arc-a" x1="48" y1="168" x2="208" y2="88" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#38BDF8"/>
-      <stop offset="55%" stop-color="#818CF8"/>
-      <stop offset="100%" stop-color="#F5D08A"/>
-    </linearGradient>
-    <linearGradient id="mc-arc-b" x1="56" y1="196" x2="204" y2="118" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.18"/>
-      <stop offset="100%" stop-color="#F5D08A" stop-opacity="0.65"/>
-    </linearGradient>
-  </defs>
-  <rect x="8" y="8" width="240" height="240" rx="56" fill="url(#mc-bg)" stroke="rgba(255,255,255,0.12)" stroke-width="2"/>
-  <path d="M52 172C84 172 96 76 128 76C160 76 172 172 204 172" stroke="url(#mc-arc-a)" stroke-width="14" stroke-linecap="round"/>
-  <path d="M52 192C92 192 108 118 128 118C148 118 164 192 204 192" stroke="url(#mc-arc-b)" stroke-width="7" stroke-linecap="round"/>
-  <circle cx="128" cy="76" r="11" fill="#F8FAFC"/>
-  <circle cx="128" cy="76" r="20" stroke="#38BDF8" stroke-opacity="0.4" stroke-width="2.5"/>
-  <circle cx="204" cy="172" r="6" fill="#F5D08A"/>
-  <circle cx="52" cy="172" r="6" fill="#38BDF8"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" role="img" aria-labelledby="title">
+  <title id="title">DOMO — Motion Choreography</title>
+  <rect width="256" height="256" rx="52" fill="#181715"/>
+  <g fill="#FF4920" transform="translate(17 55) skewX(-15)">
+    <path d="M40 0H54V146H40ZM64 0H78V146H64ZM88 0H102V146H88Z"/>
+    <path fill="#F3F1EA" fill-rule="evenodd" d="M112 0H152C201 0 228 25 228 73S201 146 152 146H112ZM148 32V114H152C176 114 190 101 190 73S176 32 152 32Z"/>
+  </g>
 </svg>

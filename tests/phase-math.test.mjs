@@ -6,7 +6,7 @@ import {
   dampAlpha,
   exponentialRadius,
   phase,
-} from '../skills/motion-choreography/templates/phase-math.ts';
+} from '../skills/domo/templates/phase-math.ts';
 
 test('clamp01 bounds finite and non-finite inputs safely', () => {
   assert.equal(clamp01(-1), 0);

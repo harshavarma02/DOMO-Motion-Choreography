@@ -1,25 +1,27 @@
 <p align="center">
-  <img src="assets/banner.svg" alt="motion-choreography — Framer-style fluid scroll choreography for React & Next.js" width="100%" />
+  <img src="assets/banner.svg" alt="DOMO — Motion Choreography for React and Next.js" width="100%" />
 </p>
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="MIT License" /></a>
-  <a href="skills/motion-choreography/SKILL.md"><img src="https://img.shields.io/badge/Stack-Lenis%20%2B%20GSAP-0E121B.svg" alt="Lenis + GSAP" /></a>
-  <a href="skills/motion-choreography/references/performance-and-a11y.md"><img src="https://img.shields.io/badge/A11y-Reduced%20Motion%20First-10B981.svg" alt="Reduced Motion First" /></a>
+  <a href="skills/domo/SKILL.md"><img src="https://img.shields.io/badge/Stack-Lenis%20%2B%20GSAP-0E121B.svg" alt="Lenis + GSAP" /></a>
+  <a href="skills/domo/references/performance-and-a11y.md"><img src="https://img.shields.io/badge/A11y-Reduced%20Motion%20First-10B981.svg" alt="Reduced Motion First" /></a>
   <a href="https://skills.sh"><img src="https://img.shields.io/badge/skills.sh-npx%20skills%20add-38BDF8.svg" alt="Install via skills.sh" /></a>
   <a href="https://github.com/harshavarma02"><img src="https://img.shields.io/badge/Author-harshavarma02-818CF8.svg" alt="Author harshavarma02" /></a>
 </p>
 
 Most "smooth scroll" websites end up feeling either **flat** (every section repeats the exact same 10px fade-in) or **laggy** (fighting clocks, hijacked mobile touch physics, rubber-banding frames, and invisible elements after hash reloads).
 
-**`motion-choreography`** packages the architecture, timing ranges, bug guards, and drop-in TypeScript templates behind **Framer-style fluid scroll choreography** for React and Next.js — as an installable **AI Agent Skill**.
+[**DOMO**](skills/domo/SKILL.md) packages the architecture, timing ranges, bug guards, and drop-in TypeScript templates behind **Framer-style fluid scroll choreography** for React and Next.js — as an installable **AI Agent Skill**.
+
+**Why DOMO?** The name pairs the **DO** in DOM (Document Object Model) with the **MO** in motion. It describes how elements on a page move together as you scroll.
 
 ---
 
 ## Side-by-Side Comparison
 
 <p align="center">
-  <img src="assets/scroll-demo.gif" alt="Side-by-side comparison of dual-clock jitter versus unified Lenis and GSAP reversible scroll choreography" width="100%" />
+  <img src="assets/scroll-demo.gif" alt="DOMO comparison of dual-clock jitter versus unified Lenis and GSAP reversible scroll choreography" width="100%" />
 </p>
 
 *Original abstract demo showing why a single synchronized clock (`gsap.ticker` → `lenis.raf` → `ScrollTrigger.update`) with reversible smoothstep depth beats naive fades and dual-clock phase drift.*
@@ -29,7 +31,7 @@ Most "smooth scroll" websites end up feeling either **flat** (every section repe
 ## How It Works
 
 <p align="center">
-  <img src="assets/architecture.png" alt="Three-stage architecture: Unified Clock, Tokens and Pure Math, Orchestrated Layers" width="100%" />
+  <img src="assets/architecture.png" alt="DOMO architecture: Unified Clock, Tokens and Pure Math, Orchestrated Layers" width="100%" />
 </p>
 
 ---
@@ -53,29 +55,29 @@ Most "smooth scroll" websites end up feeling either **flat** (every section repe
 Install in one command with the [skills.sh](https://skills.sh) CLI (supports Antigravity, Claude Code, Codex, Cursor, and more):
 
 ```bash
-npx skills add harshavarma02/motion-choreography-skill
+npx skills add harshavarma02/DOMO-Motion-Choreography
 ```
 
 To target a specific skill or agent:
 
 ```bash
-npx skills add harshavarma02/motion-choreography-skill --skill motion-choreography --agent claude-code
+npx skills add harshavarma02/DOMO-Motion-Choreography --skill domo --agent claude-code
 ```
 
 <details>
 <summary>Manual install</summary>
 
-Copy `skills/motion-choreography/` into your agent's skills directory:
+Copy `skills/domo/` into your agent's skills directory:
 
 ```bash
 # Project-local (.agents/skills/ — Antigravity, Codex, Cursor & compatible tools)
-cp -r skills/motion-choreography /path/to/your-project/.agents/skills/
+cp -r skills/domo /path/to/your-project/.agents/skills/
 
 # Claude Code
-cp -r skills/motion-choreography /path/to/your-project/.claude/skills/
+cp -r skills/domo /path/to/your-project/.claude/skills/
 ```
 
-For cross-project reuse, copy `skills/motion-choreography/` into your user-level global skills folder (`~/.claude/skills/` or `~/.gemini/antigravity/skills/`).
+For cross-project reuse, copy `skills/domo/` into your user-level global skills folder (`~/.claude/skills/` or `~/.gemini/antigravity/skills/`).
 
 </details>
 
@@ -89,7 +91,7 @@ npm install lenis gsap @gsap/react
 
 ## Quick Start
 
-Drop the starters from `skills/motion-choreography/templates/` into your app:
+Drop the starters from `skills/domo/templates/` into your app:
 
 ```tsx
 import { SmoothScroll } from '@/components/motion/SmoothScroll';
@@ -129,13 +131,13 @@ html.lenis {
 ## What's Included
 
 ```text
-motion-choreography-skill/
+DOMO-Motion-Choreography/
 ├── assets/
 │   ├── logo.svg                       # Standalone brand mark
 │   ├── banner.svg                     # README header banner
 │   ├── scroll-demo.gif                # Reversible side-by-side comparison demo
 │   └── architecture.png               # Three-stage system diagram
-├── skills/motion-choreography/
+├── skills/domo/
 │   ├── SKILL.md                       # Decision matrix, role presets, gates & workflow
 │   ├── references/
 │   │   ├── lenis-gsap-integration.md  # Single clock, mobile syncTouch, dual-clock rules
@@ -176,11 +178,11 @@ If this skill helped your site feel smoother or saved you from a scroll-jitter d
 
 ## Star History
 
-<a href="https://star-history.com/#harshavarma02/motion-choreography-skill&Date">
+<a href="https://star-history.com/#harshavarma02/DOMO-Motion-Choreography&Date">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=harshavarma02/motion-choreography-skill&type=Date&theme=dark" />
-    <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=harshavarma02/motion-choreography-skill&type=Date" />
-    <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=harshavarma02/motion-choreography-skill&type=Date" />
+    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=harshavarma02/DOMO-Motion-Choreography&type=Date&theme=dark" />
+    <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=harshavarma02/DOMO-Motion-Choreography&type=Date" />
+    <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=harshavarma02/DOMO-Motion-Choreography&type=Date" />
   </picture>
 </a>
 

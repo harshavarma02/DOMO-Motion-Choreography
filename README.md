@@ -174,6 +174,18 @@ If this skill helped your site feel smoother or saved you from a scroll-jitter d
 
 ---
 
+## Star History
+
+<a href="https://star-history.com/#harshavarma02/motion-choreography-skill&Date">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=harshavarma02/motion-choreography-skill&type=Date&theme=dark" />
+    <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=harshavarma02/motion-choreography-skill&type=Date" />
+    <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=harshavarma02/motion-choreography-skill&type=Date" />
+  </picture>
+</a>
+
+---
+
 ## License
 
 [MIT](LICENSE) © 2026 [Harsha Varma](https://github.com/harshavarma02)

@@ -6,7 +6,8 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="MIT License" /></a>
   <a href="skills/motion-choreography/SKILL.md"><img src="https://img.shields.io/badge/Stack-Lenis%20%2B%20GSAP-0E121B.svg" alt="Lenis + GSAP" /></a>
   <a href="skills/motion-choreography/references/performance-and-a11y.md"><img src="https://img.shields.io/badge/A11y-Reduced%20Motion%20First-10B981.svg" alt="Reduced Motion First" /></a>
-  <a href="https://github.com/harshavarma02"><img src="https://img.shields.io/badge/Author-harshavarma02-38BDF8.svg" alt="Author harshavarma02" /></a>
+  <a href="https://skills.sh"><img src="https://img.shields.io/badge/skills.sh-npx%20skills%20add-38BDF8.svg" alt="Install via skills.sh" /></a>
+  <a href="https://github.com/harshavarma02"><img src="https://img.shields.io/badge/Author-harshavarma02-818CF8.svg" alt="Author harshavarma02" /></a>
 </p>
 
 Most "smooth scroll" websites end up feeling either **flat** (every section repeats the exact same 10px fade-in) or **laggy** (fighting clocks, hijacked mobile touch physics, rubber-banding frames, and invisible elements after hash reloads).
@@ -49,6 +50,21 @@ Most "smooth scroll" websites end up feeling either **flat** (every section repe
 
 ## Install
 
+Install in one command with the [skills.sh](https://skills.sh) CLI (supports Antigravity, Claude Code, Codex, Cursor, and more):
+
+```bash
+npx skills add harshavarma02/motion-choreography-skill
+```
+
+To target a specific skill or agent:
+
+```bash
+npx skills add harshavarma02/motion-choreography-skill --skill motion-choreography --agent claude-code
+```
+
+<details>
+<summary>Manual install</summary>
+
 Copy `skills/motion-choreography/` into your agent's skills directory:
 
 ```bash
@@ -60,6 +76,8 @@ cp -r skills/motion-choreography /path/to/your-project/.claude/skills/
 ```
 
 For cross-project reuse, copy `skills/motion-choreography/` into your user-level global skills folder (`~/.claude/skills/` or `~/.gemini/antigravity/skills/`).
+
+</details>
 
 ### Install runtime dependencies in your React / Next.js app
 

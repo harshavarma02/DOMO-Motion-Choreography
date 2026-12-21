@@ -55,8 +55,10 @@ test('cornerCoverRadius always reaches the farthest corner plus padding', () => 
 });
 
 test('dampAlpha is frame-rate independent and bounded', () => {
-  assert.equal(dampAlpha(0), 1);
-  assert.equal(dampAlpha(-5), 1);
+  assert.equal(dampAlpha(0), 0);
+  assert.equal(dampAlpha(-5), 0);
+  assert.equal(dampAlpha(16, 0), 1);
+  assert.ok(Math.abs(dampAlpha(95, 95) - (1 - Math.exp(-1))) < 1e-12);
   const oneSlow = dampAlpha(16.67, 95);
   const twoFast = 1 - Math.pow(1 - dampAlpha(16.67 / 2, 95), 2);
   assert.ok(Math.abs(oneSlow - twoFast) < 1e-9);

@@ -1,8 +1,11 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
-import { createGsapContext, gsap } from './gsap';
+import { useRef } from 'react';
+import { useGSAP } from '@gsap/react';
+import { gsap } from './gsap';
 import { MOTION_TOKENS } from './motion-tokens';
+
+gsap.registerPlugin(useGSAP);
 
 export interface MaskedHeadingProps {
   text: string;
@@ -24,11 +27,12 @@ export function MaskedHeading({
   const ref = useRef<HTMLHeadingElement | null>(null);
   const words = text.split(/\s+/).filter(Boolean);
 
-  useEffect(() => {
+  useGSAP(() => {
     const root = ref.current;
-    if (!root || window.matchMedia(MOTION_TOKENS.reducedQuery).matches) return;
+    if (!root) return;
 
-    return createGsapContext(root, () => {
+    const media = gsap.matchMedia();
+    media.add(MOTION_TOKENS.motionQuery, () => {
       const items = root.querySelectorAll<HTMLElement>('[data-masked-word]');
       if (!items.length) return;
       gsap.fromTo(
@@ -47,16 +51,19 @@ export function MaskedHeading({
         }
       );
     });
-  }, [delay, text]);
+    return () => media.revert();
+  }, { dependencies: [Component, delay, text], revertOnUpdate: true });
 
   return (
     <Component
       ref={ref}
+      aria-label={text}
       className={className}
       style={{ display: 'flex', flexWrap: 'wrap', columnGap: '0.25em', rowGap: '0.1em' }}
     >
       {words.map((word, index) => (
         <span
+          aria-hidden="true"
           key={`${word}-${index}`}
           style={{ display: 'inline-flex', overflow: 'hidden' }}
         >

@@ -1,16 +1,16 @@
 # Presets, Parameter Ranges & Easing
 
-Great motion feels calm and intentional because **different roles move differently** — not because everything bounces harder.
+Choose the effect from the reader's task. These example values assume room to move. Check [image coverage and trigger reachability](scroll-reasoning.md) before using them. For six items with a 0.3 s budget before the last begins, five gaps allow 0.06 s each. If the item count grows, cap the delay or show the group together.
 
 ---
 
-## 1. Tested Parameter Ranges
+## 1. Suggested Starting Points
 
 | Element Role | Property Delta | Duration / Scrub | Easing | Trigger |
 |---|---|---|---|---|
 | **Lenis wheel scroll** | — | `duration: 1.1–1.2s` | `1 - 2^(-10t)` (exp out) | Global |
-| **Hero foreground copy** | `y: -40px` to `-65px` | `scrub: 0.6` | `none` (linear to scroll) | Hero `top top → bottom top` |
-| **Hero focal visual / backdrop** | `yPercent: 8–12%`, `scale: 1.035–1.055` | `scrub: 0.6` | `none` | Hero `top top → bottom top` |
+| **Hero foreground copy** | `y: -40px` to `-65px` | `scrub: true` | `none` (linear to scroll) | Hero `top top → bottom top` |
+| **Hero focal visual / backdrop** | `yPercent: 8–12%`, `scale: 1.035–1.055` | `scrub: true` | `none` | Hero `top top → bottom top` |
 | **Masked headline (word rise)** | `y: 105% → 0%`, `opacity: 0 → 1` | `0.60–0.65s`, `0.05–0.07s` stagger | `expo.out` | Load or `top 90%` (keep `<= 8` words) |
 | **Section heading (soft blur + rise)** | `y: 25–45px`, `opacity: 0`, optional `blur(5px)` | `0.85–1.1s` | `power3.out` | `top 92–94%`, `once: true` |
 | **Supporting copy & actions** | `y: 20–26px`, `opacity: 0` | `0.75–1.0s`, `0.06–0.09s` stagger | `power3.out` | `top 92–94%`, `once: true` |
@@ -26,7 +26,7 @@ Great motion feels calm and intentional because **different roles move different
 - **CSS `--ease-smooth`:** `cubic-bezier(0.4, 0, 0.2, 1)` — balanced transitions for opacity/color.
 - **GSAP `power3.out`:** reliable default for entrances (starts quick, lands softly).
 - **GSAP `expo.out`:** dramatic editorial settle for masked headlines.
-- **GSAP `none`:** always use `ease: 'none'` on scrubbed parallax so `scrub` smoothing owns the inertia cleanly.
+- **GSAP `none`:** use a linear ease for proportional travel. A nonlinear curve can still reverse exactly. Numeric scrub adds time dependence.
 
 ---
 
@@ -36,17 +36,20 @@ Great motion feels calm and intentional because **different roles move different
 Before registering a `gsap.from(..., { opacity: 0 })` entrance, check its current position:
 
 ```ts
-if (element.getBoundingClientRect().top < window.innerHeight * 0.9) return;
+if (element.getBoundingClientRect().top < window.innerHeight) return;
 ```
 
 If a user refreshes mid-page or opens `#experience`, every element at or above the viewport renders immediately at full opacity.
 
-### B. Clean up GPU layers with `clearProps`
-After a one-shot entrance completes, clear inline transform/opacity/filter/clipPath so the element returns to normal static rendering and doesn't hoard compositor memory or interfere with `:hover` transforms:
+Use `start: 'clamp(top 92%)'` for below-fold entrances so the last item can reveal even on short pages.
+
+### B. Restore styles after an entrance
+
+For a one-shot `gsap.from()` reveal, restore the pre-animation styles on completion. A broad `clearProps` can remove styles owned by the page.
 
 ```ts
-onComplete: () => {
-  gsap.set(element, { clearProps: 'transform,opacity,visibility,filter,clipPath' });
+onComplete(this: gsap.core.Tween) {
+  this.revert();
   focusTweens.delete(element);
 }
 ```

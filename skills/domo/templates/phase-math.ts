@@ -43,6 +43,7 @@ export function cornerCoverRadius(
 
 /** Frame-rate independent exponential damping factor for rAF loops. */
 export function dampAlpha(dtMs: number, timeConstantMs = 95): number {
-  if (dtMs <= 0 || timeConstantMs <= 0) return 1;
-  return 1 - Math.exp(-dtMs / timeConstantMs);
+  if (dtMs <= 0) return 0;
+  if (timeConstantMs <= 0) return 1;
+  return -Math.expm1(-dtMs / timeConstantMs);
 }

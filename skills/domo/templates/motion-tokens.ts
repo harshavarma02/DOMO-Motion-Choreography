@@ -10,7 +10,8 @@ export const MOTION_TOKENS = {
     easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
   },
   scrub: {
-    hero: 0.6,
+    // Follow actual scroll progress. Numbers add catch-up time in seconds.
+    hero: true,
     atmosphere: 0.8,
     media: 0.55,
     accent: 0.7,
@@ -34,8 +35,7 @@ export const MOTION_TOKENS = {
     headingStagger: 0.06,
     rowOffsetY: 22,
     sectionOffsetY: 32,
-    start: 'top 92%',
-    aboveFoldRatio: 0.88,
+    start: 'clamp(top 92%)',
   },
   // Non-"lenis-" prefix is intentional: Lenis strips every lenis-* class on scroll.
   activeClass: 'smooth-scroll-active',

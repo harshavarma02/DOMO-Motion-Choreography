@@ -1,17 +1,16 @@
 # Lenis + GSAP ScrollTrigger Integration
 
-Getting silky, zero-lag scroll in React / Next.js comes down to **one synchronized frame clock** and **staying out of mobile browsers' way**.
+A shared ticker coordinates updates. Wheel smoothing and animation catch-up are separate decisions.
 
 ---
 
 ## 1. The Unified Clock
 
-Always run Lenis with `autoRaf: false`, drive it from GSAP's ticker, and forward scroll updates to ScrollTrigger:
+ScrollTrigger can observe native scrolling by itself. If the design also needs Lenis wheel smoothing, find out who already advances that instance. The example below uses GSAP's ticker, so it disables Lenis's automatic frame loop. Combine it with the cleanup in section 5.
 
 ```ts
+// Register on the client outside component-scoped GSAP contexts.
 gsap.registerPlugin(ScrollTrigger);
-gsap.ticker.lagSmoothing(0);
-ScrollTrigger.config({ ignoreMobileResize: true });
 
 const lenis = new Lenis({
   autoRaf: false,
@@ -30,36 +29,34 @@ const tick = (time: number) => lenis.raf(time * 1000);
 gsap.ticker.add(tick);
 ```
 
-### Why every single line matters
+### What the integration controls
 
 - **`time * 1000`**: GSAP passes time in **seconds**; Lenis expects **milliseconds**.
-- **`gsap.ticker.lagSmoothing(0)`**: Without this, GSAP tries to "catch up" after a brief frame drop by jumping forward, causing visible rubber-banding on scrubbed parallax and sticky scenes.
-- **`ScrollTrigger.config({ ignoreMobileResize: true })`**: Stops mobile Safari/Chrome URL-bar show/hide from recalculating trigger positions and causing sudden layout jumps while scrolling.
-- **`autoRaf: false`**: Prevents two separate `requestAnimationFrame` loops drifting out of phase.
-- **One instance per app**: Never instantiate a second `Lenis` inside a child section component. Share the single root controller via `templates/scroll.ts` so anchors, nav buttons, and programmatic jumps never fight each other.
+- **Global timing:** DOMO leaves ticker settings to the app. GSAP normally treats gaps longer than 500 ms as 33 ms. The [Lenis integration example](https://github.com/darkroomengineering/lenis#gsap-scrolltrigger) uses `gsap.ticker.lagSmoothing(0)` to pass the full elapsed time through. This affects all GSAP animations and can cause jumps after a long stall. It cannot recover missed frames.
+- **Mobile resize:** `ScrollTrigger.config({ ignoreMobileResize: true })` can reduce refreshes during address-bar changes, but measurements can go stale. Test the whole app before enabling it.
+- **`autoRaf: false`**: Avoids advancing the same instance twice.
+- **One controller per scroller.** Share the root instance for links and programmatic jumps. A separate scroll container has its own offset and may need a different policy.
 
 ---
 
 ## 2. Mobile Touch Physics: `syncTouch: false` vs `true`
 
 - **Default recommendation: `syncTouch: false`.**
-  iOS Safari and Android Chrome already perform native touch momentum scrolling on the hardware compositor thread. Setting `syncTouch: true` replaces native physics with a JS easing loop, increasing CPU/battery load and frequently dropping scrolling to 30–40 fps on pages with videos, images, or WebGL.
+  This leaves touch momentum to the browser. Test pinch zoom, keyboard focus and nested scrolling on a real device.
 - **Avoid `ScrollTrigger.normalizeScroll(true)` alongside Lenis.**
   Running both normalizers simultaneously causes competing touch interception, abrupt halts, or locked scrolling on iOS Safari.
 - **Use `allowNestedScroll: true` + `data-lenis-prevent-horizontal`.**
-  Horizontal `overflow-x: auto; scroll-snap-type: x mandatory` carousels and timelines stay 100% swipeable without locking vertical scroll.
+  Lenis can delegate nested scrolling to the browser. Test horizontal swipes, vertical scrolling and both ends of the rail. [Lenis documents a cost](https://github.com/darkroomengineering/lenis#considerations) for automatic detection on each event. On deep pages, profile it against explicit `data-lenis-prevent` regions.
 
 ---
 
-## 3. Critical Conflict: CSS `animation-timeline` vs Lenis
+## 3. Who owns the transform?
 
-Native CSS scroll-driven animations (`animation-timeline: scroll()` or `view()`) sample the **underlying native scroll offset on the compositor thread**. Lenis interpolates scroll smoothly on the **main JS thread**.
-
-Mixing both on the same elements produces **phase drift and subtle jitter**.
+A CSS scroll timeline and a GSAP tween can both write the same transform. Assign the property to one of them and test reversals. Independent properties can coexist.
 
 ### The safe handoff pattern
 
-Mark `<html>` with a **non-`lenis-` class name** (e.g. `smooth-scroll-active`) while Lenis is mounted, and gate CSS scroll timelines behind `:not(.smooth-scroll-active)`:
+If GSAP and Lenis mount and unmount together, mark `<html>` with a **non-`lenis-` class name** (e.g. `smooth-scroll-active`) while Lenis is mounted, and gate CSS scroll timelines behind `:not(.smooth-scroll-active)`:
 
 ```css
 /* GSAP owns the transform while Lenis is active */
@@ -68,7 +65,7 @@ html.smooth-scroll-active .ambient-cloud {
   transform: translate3d(var(--cloud-x, 0%), var(--cloud-y, 0%), 0);
 }
 
-/* Pure CSS fallback when Lenis is inactive or reduced motion is off */
+/* Pure CSS fallback when Lenis is inactive and motion is allowed */
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: scroll()) {
     html:not(.smooth-scroll-active) .ambient-cloud {
@@ -87,19 +84,7 @@ Lenis's internal `cleanUpClassName()` runs whenever scroll state updates and str
 
 ## 4. Modal / Dialog Body-Lock Sync
 
-Stop Lenis wheel inertia while a native modal, drawer, or lightbox locks page scroll:
-
-```ts
-const syncBodyLock = () => {
-  if (document.body.style.overflow === 'hidden') lenis.stop();
-  else lenis.start();
-};
-const observer = new MutationObserver(syncBodyLock);
-observer.observe(document.body, {
-  attributes: true,
-  attributeFilter: ['style'],
-});
-```
+[SmoothScroll](../templates/SmoothScroll.tsx) observes class and style changes on the body. It pauses Lenis when computed vertical overflow becomes hidden or clipped, and only resumes a pause it initiated. For locks on another element, integrate with the app's modal state.
 
 Also pair this with CSS so global `scroll-behavior: smooth` never fights Lenis:
 

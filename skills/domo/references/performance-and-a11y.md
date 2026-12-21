@@ -6,38 +6,27 @@ Beautiful motion is worthless if it drops frames on mid-range phones, breaks key
 
 ## 1. Reduced Motion (Layered Defense)
 
-Protect users at **both** the JS and CSS layers:
+What information would disappear if the animation never ran? Put that information in the base layout. A stacked story might need to become a list. Shortening the animation alone would still leave panels stacked.
 
-1. **JS layer:** Gate Lenis, ScrollTrigger parallax, and staggered reveals inside `gsap.matchMedia('(prefers-reduced-motion: no-preference)')`. Reverting the matchMedia restores static layout cleanly if the OS preference toggles live.
-2. **CSS layer:** Include a calm global baseline so non-GSAP transitions and keyframes stop immediately:
+Enable optional motion inside a `gsap.matchMedia()` handler for `(prefers-reduced-motion: no-preference)`. Revert it when the preference changes. Give CSS effects the same scope and preserve focus indicators.
 
 ```css
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto !important;
-  }
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-  }
+@media (prefers-reduced-motion: no-preference) {
+  .card { transition: transform 180ms ease-out; }
+  .card:hover { transform: translateY(-2px); }
 }
 ```
-
-*(Keep essential focus rings and instant state changes intact — only shorten motion.)*
 
 ---
 
 ## 2. Compositor & Memory Hygiene
 
-- **Animate only compositor-safe properties:** `transform` (`x`, `y`, `scale`, `rotate`), `opacity`, and restrained `clip-path`.
-- **Never animate layout properties on scroll:** `top`, `left`, `width`, `height`, `padding`, `margin`.
-- **Temporary `will-change`:** Let GSAP clear inline styles on reveal completion (`clearProps`). Never put permanent `will-change: transform, opacity` on dozens of cards.
-- **No React `setState` on scroll:** Write directly to DOM transforms or CSS custom properties via GSAP / `requestAnimationFrame`.
+Moving a box with layout properties can force the browser to recompute its neighbors. For visual displacement, try transform and opacity first. Verify with [paint flashing and a trace](https://web.dev/articles/animations-guide). Masks, blur and large layers can still be expensive.
+
+- **Temporary `will-change`:** Restore original styles on reveal completion. Never put permanent `will-change: transform, opacity` on dozens of cards.
+- For continuous transforms, avoid rerendering the tree on every scroll event. React state can still represent a discrete change such as the active chapter.
 - **Pause off-screen loops:** For continuous canvas, WebGL, or ambient keyframe loops, pause when outside the viewport via `IntersectionObserver` and when `document.hidden` fires on `visibilitychange`.
-- **Cap pixel ratio on canvases:**
+- **Canvas resolution.** Doubling pixel ratio quadruples pixel count at fixed CSS size. Compare text clarity and frame cost on target devices. Example caps follow.
   - WebGL scenes: `Math.min(window.devicePixelRatio, 1.75)`
   - High-density 2D particle canvases: `1.5` desktop, `1.25` mobile (scale particle counts down on narrow screens).
 
@@ -70,10 +59,10 @@ document.fonts?.ready.then(() => {
 
 ## 5. Pre-Ship Verification Checklist
 
-Test every item in a real browser (and ideally one physical phone) before shipping:
+Test applicable behavior in a real browser (and ideally one physical phone) before shipping:
 
-- [ ] **Reversibility:** Sample transforms/CSS vars at `0 → mid → end → 0` and verify exact return to rest values.
-- [ ] **No competing timelines:** Confirm `smooth-scroll-active` stays present on `<html>` **before, during, and after** wheel scrolling (verify Lenis didn't strip it).
+- [ ] **Position-linked effects:** Sample transforms/CSS vars at `0 → mid → end → 0` and verify exact return to rest values.
+- [ ] **If using the Lenis handoff class:** Confirm `smooth-scroll-active` stays present on `<html>` **before, during, and after** wheel scrolling (verify Lenis didn't strip it).
 - [ ] **Deep link reload:** Load `/#lower-section` directly; confirm nothing sits blank at `opacity: 0`.
 - [ ] **Keyboard navigation:** Tab through every section; confirm focused items fast-forward immediately and inactive sticky layers carry `inert`.
 - [ ] **Reduced motion:** Toggle OS/DevTools `prefers-reduced-motion: reduce`; confirm instant readable layout with zero scroll hijack.

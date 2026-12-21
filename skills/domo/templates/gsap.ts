@@ -3,19 +3,18 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 let registered = false;
 
-/**
- * Registers ScrollTrigger once on the client with lagSmoothing disabled and
- * mobile browser-chrome resizes ignored so scrubbed layers never rubber-band.
- */
+/** Register the plugin without changing ticker settings for other animations. */
 export function registerGsap(): typeof gsap {
   if (typeof window !== 'undefined' && !registered) {
     gsap.registerPlugin(ScrollTrigger);
-    gsap.ticker.lagSmoothing(0);
-    ScrollTrigger.config({ ignoreMobileResize: true });
     registered = true;
   }
   return gsap;
 }
+
+// Register before React creates any component-scoped GSAP context.
+// Otherwise Strict Mode cleanup can cancel ScrollTrigger's startup timer.
+registerGsap();
 
 export function createGsapContext(
   scope: HTMLElement | null,

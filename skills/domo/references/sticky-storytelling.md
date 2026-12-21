@@ -1,14 +1,10 @@
 # Sticky Storytelling & Pure `phase()` State Machines
 
-Multi-phase scroll narratives (e.g., rotating a deck, expanding a reveal aperture, transitioning from proof to call-to-action) break down quickly when built with ad-hoc scroll triggers.
+## 1. How long must the stage stay visible?
 
-The most resilient architecture combines **native CSS `position: sticky`** with a **pure, stateless, unit-testable `progress -> state` function**.
+With a top-aligned sticky stage inside a track, the stage stops sticking when its bottom meets the track bottom. A 460svh track around a 100svh stage provides 360svh of travel, assuming no extra padding or margins. Divide that travel among the transitions and the pauses a reader needs. If the content exceeds the available height, let it flow normally.
 
----
-
-## 1. Prefer Native `position: sticky` Over JS `pin: true`
-
-Instead of letting JavaScript reparent DOM nodes into pin-spacer wrappers:
+Check [which ancestor provides the sticky scroll context](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/position#sticky). An overflow wrapper can change it. Use GSAP pinning if the layout needs a timeline-controlled pin interval and account for the space that pinning adds.
 
 ```css
 .story-track {
@@ -24,28 +20,24 @@ Instead of letting JavaScript reparent DOM nodes into pin-spacer wrappers:
 }
 ```
 
-Use ScrollTrigger **only as a progress observer**:
+Here the stage sticks in CSS. ScrollTrigger reports the fraction traveled. No animation is attached, so there is no playhead to scrub. Measure the stage itself because 100svh can differ from the current viewport height.
 
 ```ts
 ScrollTrigger.create({
   trigger: trackEl,
   start: 'top top',
-  end: 'bottom bottom',
-  scrub: true,
+  end: () => '+=' + (trackEl.clientHeight - stageEl.clientHeight),
   onUpdate: (self) => applyStoryFrame(self.progress),
 });
 ```
 
-### Advantages
-- Zero DOM reparenting and zero pin-spacer height flicker on resize.
-- Works seamlessly with Lenis and native scrollbar dragging.
-- Instantaneous reversal when scrolling backward or jumping via anchor.
+Only install the trigger when the track is taller than the stage. Recheck the layout after resizing and render the initial state even if progress starts at zero.
 
 ---
 
 ## 2. Pure, Reversible `phase()` Math
 
-Model the entire sequence in a pure module with zero DOM imports (see `templates/phase-math.ts`):
+A phase is a smaller interval within the story. Subtract its start, then divide by its width to map it to [0, 1]. Use that fraction directly for constant speed. For a soft start and stop, a cubic with endpoint values 0 and 1 and zero slope at both ends gives `3t² − 2t³`. Its derivative `6t(1 − t)` vanishes at both ends. A zero-width phase is a switch.
 
 ```ts
 export const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
@@ -87,7 +79,7 @@ Because the function is pure and stateless:
 
 ## 3. Exponential Portal Expansion (`clip-path: circle()`)
 
-Linear radius growth makes a circle appear to accelerate fast and then crawl near the viewport corners. Exponential interpolation feels visually steady from a tiny dot all the way past the corners:
+Linear interpolation adds equal pixels per step. Exponential interpolation multiplies by the same factor per step. Halfway from 10 to 1000 px, those choices give 505 and 100 px respectively. Choose based on when the image should fill the screen. For positive radii:
 
 ```ts
 export function exponentialRadius(startPx: number, coverPx: number, t: number) {
@@ -131,7 +123,7 @@ Always provide a **static fallback layout** (e.g., a clean 2-column CSS grid) wh
 
 ## 5. Frame-Rate Independent Damping (3D / Pointer Tilt)
 
-When smoothing pointer or drag velocity inside a `requestAnimationFrame` loop, use exponential decay instead of fixed `lerp += 0.1` so 60Hz and 120Hz displays feel identical:
+For a fixed target, each frame should remove a fraction of the remaining error. Removing 10% per frame leaves less error after one second at 120 Hz than at 60 Hz. Instead let the error decay by a factor of exp(−dt / τ). Multiplying the factors for two time intervals gives the factor for their sum. After one time constant τ, about 37% of the original error remains. With no elapsed time, nothing should move.
 
 ```ts
 const alpha = 1 - Math.exp(-dtMs / 95); // ~95ms time constant

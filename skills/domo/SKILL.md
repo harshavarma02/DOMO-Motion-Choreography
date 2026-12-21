@@ -1,94 +1,55 @@
 ---
 name: domo
-description: Architect fluid, reversible, zero-lag scroll choreography and smooth-scrolling systems for React and Next.js websites using Lenis and GSAP ScrollTrigger. Use this skill whenever the user asks for smooth scroll, Framer-style fluid scrolling, parallax depth, scroll-linked reveals, masked heading animations, sticky storytelling sections, cinematic page rhythm, or fixing laggy/jittery scroll animations — even if they don't mention Lenis or ScrollTrigger by name.
+description: Design and diagnose scroll-linked motion in React and Next.js. Use for smooth scrolling, parallax, sticky stories, scroll reveals, masked headings, Lenis or GSAP ScrollTrigger integration, and lag or jitter. Choose native scrolling, CSS or JavaScript based on the interaction.
 ---
 
 # DOMO — Motion Choreography
 
-Design motion that feels **physical, continuous, and calm** — never a pile of identical fade-ins and never a laggy virtual scroller fighting the browser.
+Start with the person using the page. What should they be able to follow, compare or control? A label pointing to a moving object must stay attached. A decorative shadow can trail it. If movement makes a paragraph harder to read, leave the paragraph still.
 
-This skill covers the **architecture, timing rhythm, Lenis + ScrollTrigger orchestration, sticky storytelling math, and accessibility gates**. Pair it with standard GSAP API documentation only when you need low-level method signatures.
+Inspect the existing page before choosing a library. For a bug, reproduce the symptom and identify an observation that could disprove your explanation. If you cannot reproduce it, distinguish a hypothesis from a finding.
 
----
+## Should the same scroll position show the same frame?
 
-## Core Principles
+Assume the layout is unchanged. Approach the same spot from both directions, then jump there with a link.
 
-1. **One scroll clock.** Either native scrolling drives CSS `animation-timeline`, or Lenis drives `ScrollTrigger.update` inside `gsap.ticker`. Never mix both clocks on the same elements.
-2. **Native touch stays native.** Smooth desktop wheel inertia with Lenis (`syncTouch: false`); let iOS/Android keep hardware-accelerated touch momentum.
-3. **Depth beats generic fade-ins.** Pair quiet one-shot entrances with selective, reversible `scrub` parallax so motion continues *after* an element enters view.
-4. **Vary personality by role.** Headings, copy, cards, dividers, background atmosphere, and interactive visuals should not share one identical preset.
-5. **Progressive enhancement first.** Content is readable with JS off, reduced motion on, short viewports, or direct hash jumps — never trapped at `opacity: 0`.
-6. **Single token source.** Put durations, eases, scrub smoothing, parallax distances, and breakpoints in one `motion-tokens.ts` file. Keep every module small and single-purpose.
+- **Yes, immediately.** Derive the frame from the current position. For a positive travel interval, subtract its start from the offset and divide by its length. Clamp the fraction to [0, 1]. A reading bar usually needs a linear mapping. A reversible scene can use a nonlinear curve and still land on the same frame.
+- **Yes, after settling.** The design allows some history to affect the frame. Decide which layer may trail and watch it reverse. Keep labels and their targets together.
+- **No, the event already happened.** A one-time entrance can finish and stay finished. Focus, direct links and restored scroll positions should reveal the content immediately.
 
----
+If the user only needs feedback on hover, press or focus, the interaction itself supplies the state. A CSS transition may be enough.
 
-## Decision Matrix: Pick the Lightest Tool That Fits
+For ambiguous timing, geometry or performance problems, see [the worked examples](references/scroll-reasoning.md). For a clipped rail or an unreachable snap point, [check which positions are possible](references/scroll-reasoning.md#can-the-last-card-fit-and-align).
 
-| Goal | Recommended Mechanism | Why |
-|---|---|---|
-| Hover, press, focus, icon nudge | CSS `transition` (`150–300ms`) | Zero JS overhead, instant tactile feedback |
-| Simple load-only hero entrance | CSS `@keyframes` or lightweight mount tween | Plays immediately without waiting for ScrollTrigger |
-| Continuous parallax / fluid wheel feel | **Lenis + GSAP ScrollTrigger** (`templates/`) | Unified clock, silky desktop inertia, reversible `scrub` |
-| Pure CSS site with zero JS scroll needs | CSS `animation-timeline: scroll()/view()` | Compositor-only, 0 KB JS — *do not pair with Lenis* |
-| Multi-phase scroll storytelling | **Native CSS `position: sticky` + pure `phase()` math** | Avoids JS `pin: true` DOM reparenting and layout jumps |
-| Full-screen pinned 3D / WebGL / particle stage | **Strictly opt-in** with static grid fallback | High GPU/battery cost; inappropriate for most content pages |
+## Where does the behavior come from?
 
----
+**Input moves a scroller.** Identify which element actually scrolls. Compare wheel, keyboard, touch and anchor navigation. Native scrolling can drive CSS timelines or ScrollTrigger directly. Consider Lenis when the design calls for a particular wheel response. A shared ticker coordinates callbacks. It cannot make expensive frames cheaper.
 
-## Motion Personality by Element Role
+**Geometry gives position meaning.** Find the reachable start and end in the same coordinate system. What if the section fits on screen? What moves when a font loads or a panel opens? For [sticky stories](references/sticky-storytelling.md), derive the available travel before assigning phases.
 
-| Role | Entry / Scrub Style | Typical Range |
-|---|---|---|
-| **Hero foreground copy** | Scrubbed upward drift | `y: -40px` to `-65px`, `scrub: 0.6` |
-| **Hero visual / background** | Counter-drift + gentle scale | `yPercent: 8–12%`, `scale: 1.035–1.055`, `scrub: 0.6` |
-| **Display headline** | Overflow-clipped word rise (`MaskedHeading`) or soft rise + light blur | `0.65s expo.out`, `0.06s` stagger (keep `<= 8` words) or `y: 25–45px`, `blur(5px)`, `0.85–1.1s power3.out` |
-| **Body copy & CTAs** | Subtle rise + staggered fade | `y: 20–26px`, `0.7–1.0s power3.out`, `0.06–0.09s` stagger |
-| **Hairline dividers** | Directional rule draw | `scaleX: 0 → 1`, `transformOrigin: "left"`, `1.2–1.5s power3.inOut` |
-| **Cards & lists** | Restrained stagger (cap group delay) | `y: 20–30px`, `0.06–0.09s` stagger, `clearProps` on finish |
-| **Ambient atmosphere** | Slow reversible `scrub` via CSS custom properties | `scrub: 0.7–0.85`, GPU `transform` only |
-| **Hover / press micro-UI** | Subtle lift or press settle | `150–300ms`, `translateY(-2px)` / `scale(0.97)` |
+**The mapping moves the element.** Choose the simplest mechanism that expresses the relationship in the target browsers. A CSS scroll timeline can drive a single property. A GSAP timeline can coordinate several tracks. Direct scrub ties playhead progress to scroll. Numeric scrub allows catch-up. Give each property one clear owner, or compose independent transforms on nested elements.
 
-*Exact details and easing curves: [references/presets-and-easing.md](references/presets-and-easing.md).*
+**Rendering takes time.** If the position is correct but frames are missing, profile the actual scene. Compare the same gesture with one layer removed. Inspect scripting, layout and paint before changing easing. See [performance and accessibility](references/performance-and-a11y.md).
 
----
+## Check the decision against the source
 
-## Non-Negotiable Reliability & Accessibility Gates
+Start with the project's existing solution. If it already meets the reader's needs, preserve it. For a new decision, use [the source guide](references/sources.md) to find the relevant explanation or existing helper. If GreenSock's official skills are available, use the relevant one for GSAP implementation. DOMO also works without them.
 
-Before writing code, enforce every item below:
+Check version-sensitive behavior against the installed package and primary docs. Test the assumption most likely to break when the content, device or layout changes. If a source is unavailable, identify what still needs verification.
 
-- [ ] **Single Lenis instance** with `autoRaf: false`, `syncTouch: false`, `allowNestedScroll: true`, and shared `scrollTo()` controller. Never spin up a second Lenis inside a child section.
-- [ ] **`gsap.ticker.lagSmoothing(0)`** and **`ScrollTrigger.config({ ignoreMobileResize: true })`** set once during registration.
-- [ ] **No `ScrollTrigger.normalizeScroll(true)`** alongside Lenis on mobile.
-- [ ] **Safe active class name** (e.g. `smooth-scroll-active`) — **never** prefix your custom class with `lenis-`, because Lenis removes every `lenis-*` class during scroll cleanup.
-- [ ] **Pause Lenis when body overflow locks** (modals/drawers) and exempt `dialog, textarea, [data-lenis-prevent]`.
-- [ ] **Skip above-the-fold reveals** (`rect.top < innerHeight * 0.88–0.90`) so initial loads and `#hash` deep links never flash blank.
-- [ ] **Fast-forward focused elements** on `focusin` (`tween.progress(1)`).
-- [ ] **`clearProps`** on one-shot reveal completion so finished elements do not retain GPU layers.
-- [ ] **Refresh after fonts load** (`document.fonts.ready.then(() => ScrollTrigger.refresh())`).
-- [ ] **Wrap everything in `gsap.matchMedia("(prefers-reduced-motion: no-preference)")`** + `useGSAP(..., { scope })`. Never call `ScrollTrigger.killAll()` globally.
-- [ ] **Animate compositor-friendly properties only** (`transform`, `opacity`, restrained `clip-path`). Avoid `top`, `left`, `width`, `height`, `margin`.
-- [ ] **Mobile horizontal `scroll-snap` strips**: mark with `data-lenis-prevent-horizontal` and reveal the whole strip as one unit on narrow viewports so swiping never encounters a hidden card.
+- Does a callback follow the scroller or the animation? Compare [ScrollTrigger scrub and onUpdate](https://gsap.com/docs/v3/Plugins/ScrollTrigger/).
+- Did the position change or did the layout change? Compare [update and refresh](https://gsap.com/docs/v3/Plugins/ScrollTrigger/static.refresh%28%29/).
+- Who advances the scroll instance and handles nested gestures? Check [Lenis options](https://github.com/darkroomengineering/lenis#settings) and the [integration example](references/lenis-gsap-integration.md).
+- What survives navigation or a live preference change? Check [GSAP React cleanup](https://github.com/greensock/react) and [matchMedia](https://gsap.com/docs/v3/GSAP/gsap.matchMedia%28%29/).
 
----
+Treat issue reports as leads. In a diagnosis, cite the behavior that matters and explain how the local observation supports or challenges it.
 
-## Reference Guides & Ready-to-Use Templates
+## Adapt the examples
 
-Load only the reference you need for the current task:
+Use only the pieces the page needs. [Timing ranges](references/presets-and-easing.md) are suggestions. Derive travel from available space, stagger from how long the last item can wait, and breakpoints from where the layout stops working.
 
-- **Lenis + GSAP setup, mobile physics & conflict prevention:** [references/lenis-gsap-integration.md](references/lenis-gsap-integration.md)
-- **Parameter ranges, easing curves & reveal hygiene:** [references/presets-and-easing.md](references/presets-and-easing.md)
-- **Sticky multi-phase tracks, pure `phase()` math & portal masks:** [references/sticky-storytelling.md](references/sticky-storytelling.md)
-- **Reduced motion, fallbacks, DPR caps & ship checklist:** [references/performance-and-a11y.md](references/performance-and-a11y.md)
+- [ScrollChoreography](templates/ScrollChoreography.tsx) works with native scrolling. Scope triggers to the view and revert them on teardown. [MaskedHeading](templates/MaskedHeading.tsx) illustrates a timed entrance.
+- [SmoothScroll](templates/SmoothScroll.tsx) adds optional wheel smoothing. Reuse an existing controller for the same scroller. Test modal boundaries, touch momentum and horizontal rails.
+- [Phase math](templates/phase-math.ts) maps progress to reversible stages. [Motion tokens](templates/motion-tokens.ts) hold the example's design choices.
 
-Drop-in TypeScript starters live in `templates/`:
-- `motion-tokens.ts` · `gsap.ts` · `scroll.ts` · `SmoothScroll.tsx` · `ScrollChoreography.tsx` · `MaskedHeading.tsx` · `phase-math.ts`
-
----
-
-## Recommended Workflow
-
-1. **Audit first.** Check whether the site already uses CSS `animation-timeline`, competing smooth scrollers, nested horizontal rails, autoplay videos, or modals.
-2. **Choose scope.** Use native CSS for simple motion; add Lenis + ScrollTrigger only when fluid desktop wheel feel and multi-plane `scrub` serve the experience.
-3. **Copy & tune tokens.** Start from `templates/motion-tokens.ts`, `gsap.ts`, `scroll.ts`, and `SmoothScroll.tsx`.
-4. **Wire choreography sparingly.** Pick 1 hero depth pair, 1 ambient continuous layer, restrained section entrances, and 1–2 product-storytelling moments — leave breathing room between them.
-5. **Verify in a real browser.** Check `scrollY = 0 → mid → end → 0` reversibility, deep-link reloads, dark/light contrast, keyboard tabbing, `prefers-reduced-motion: reduce`, and mobile `390px` horizontal swipe rails.
+Keep the static page readable before hydration and with reduced motion. Test focus, deep links and the shortest supported viewport. For moving content, test stop, reversal and a jump past the trigger. Report the relevant observation, what changed and what remains unverified. Scale the explanation to the task.

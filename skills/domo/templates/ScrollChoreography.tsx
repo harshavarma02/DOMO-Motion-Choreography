@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef } from 'react';
+import type { RefObject } from 'react';
 import { useGSAP } from '@gsap/react';
 import { gsap, registerGsap, ScrollTrigger } from './gsap';
 import { MOTION_TOKENS } from './motion-tokens';
@@ -12,6 +12,8 @@ const { scrub, parallax, reveal } = MOTION_TOKENS;
 export interface ScrollChoreographyProps {
   /** Pass a route or view key to re-scope triggers cleanly on SPA navigation. */
   routeKey?: string;
+  /** Limit selectors to a mounted container. Omit for one page-wide instance. */
+  scope?: RefObject<HTMLElement | null>;
 }
 
 /**
@@ -24,18 +26,42 @@ export interface ScrollChoreographyProps {
  *   - data-scrub-rotate
  *   - data-scroll-rail (cascades children on desktop, reveals whole rail on mobile)
  */
-export function ScrollChoreography({ routeKey = 'default' }: ScrollChoreographyProps) {
-  const scopeRef = useRef<HTMLDivElement>(null);
-
+export function ScrollChoreography({ routeKey = 'default', scope }: ScrollChoreographyProps) {
   useGSAP(
     () => {
+      const root = scope ? scope.current : document;
+      if (!root) return;
+      const select = (selector: string) => Array.from(root.querySelectorAll<HTMLElement>(selector));
       registerGsap();
       const media = gsap.matchMedia();
       const focusTweens = new Map<HTMLElement, gsap.core.Tween>();
 
+      const canReveal = (node: HTMLElement) =>
+        node.getBoundingClientRect().top >= window.innerHeight && !node.contains(document.activeElement);
+
+      // Restore the element's original inline styles when a reveal finishes.
+      const revealNodes = (nodes: HTMLElement[], yOffset: number, stagger = 0) => {
+        nodes.forEach((node, index) => {
+          if (!canReveal(node)) return;
+          const tween = gsap.from(node, {
+            y: yOffset,
+            opacity: 0,
+            duration: reveal.duration,
+            delay: Math.min(index, 4) * stagger,
+            ease: reveal.ease,
+            scrollTrigger: { trigger: node, start: reveal.start, once: true },
+            onComplete(this: gsap.core.Tween) {
+              this.revert();
+              focusTweens.delete(node);
+            },
+          });
+          focusTweens.set(node, tween);
+        });
+      };
+
       media.add(MOTION_TOKENS.motionQuery, () => {
         // 1. Reversible multi-plane hero parallax.
-        const hero = document.querySelector<HTMLElement>('[data-hero-section]');
+        const hero = root.querySelector<HTMLElement>('[data-hero-section]');
         if (hero) {
           const copy = hero.querySelector<HTMLElement>('[data-hero-copy]');
           const visual = hero.querySelector<HTMLElement>('[data-hero-visual]');
@@ -57,7 +83,7 @@ export function ScrollChoreography({ routeKey = 'default' }: ScrollChoreographyP
         }
 
         // 2. Decorative scrubbed rotation (e.g. orbit ring or emblem).
-        gsap.utils.toArray<HTMLElement>('[data-scrub-rotate]').forEach((el) => {
+        select('[data-scrub-rotate]').forEach((el) => {
           gsap.to(el, {
             rotate: parallax.accentRotateDeg,
             ease: 'none',
@@ -65,66 +91,53 @@ export function ScrollChoreography({ routeKey = 'default' }: ScrollChoreographyP
           });
         });
 
-        // 3. One-shot entrances with deep-link skip, clearProps, and focusin fast-forward.
-        const revealNodes = (nodes: HTMLElement[], yOffset: number, stagger = 0) => {
-          nodes.forEach((node, index) => {
-            if (node.getBoundingClientRect().top < window.innerHeight * reveal.aboveFoldRatio) return;
-            const tween = gsap.from(node, {
-              y: yOffset,
-              opacity: 0,
-              duration: reveal.duration,
-              delay: (index % 5) * stagger,
-              ease: reveal.ease,
-              scrollTrigger: { trigger: node, start: reveal.start, once: true },
-              onComplete: () => {
-                gsap.set(node, { clearProps: 'transform,opacity,visibility,filter,clipPath' });
-                focusTweens.delete(node);
-              },
-            });
-            focusTweens.set(node, tween);
-          });
-        };
-
-        revealNodes(gsap.utils.toArray<HTMLElement>('[data-reveal="section"]'), reveal.sectionOffsetY);
-        revealNodes(gsap.utils.toArray<HTMLElement>('[data-reveal="row"]'), reveal.rowOffsetY, reveal.stagger);
+        const standalone = (node: HTMLElement) => !node.closest('[data-scroll-rail]');
+        revealNodes(select('[data-reveal="section"]').filter(standalone), reveal.sectionOffsetY);
+        revealNodes(select('[data-reveal="row"]').filter(standalone), reveal.rowOffsetY, reveal.stagger);
 
         // Directional hairline draws.
-        gsap.utils.toArray<HTMLElement>('[data-reveal="rule"]').forEach((rule) => {
-          if (rule.getBoundingClientRect().top < window.innerHeight * reveal.aboveFoldRatio) return;
+        select('[data-reveal="rule"]').forEach((rule) => {
+          if (!canReveal(rule)) return;
           gsap.from(rule, {
             scaleX: 0,
             transformOrigin: 'left center',
             duration: reveal.ruleDuration,
             ease: reveal.ruleEase,
             scrollTrigger: { trigger: rule, start: reveal.start, once: true },
-            onComplete: () => {
-              gsap.set(rule, { clearProps: 'transform' });
+            onComplete(this: gsap.core.Tween) {
+              this.revert();
             },
           });
         });
 
-        // Horizontal rails cascade items on desktop, reveal whole container on mobile.
-        const isWide = window.matchMedia(MOTION_TOKENS.wideQuery).matches;
-        gsap.utils.toArray<HTMLElement>('[data-scroll-rail]').forEach((rail) => {
-          if (isWide) {
-            revealNodes(Array.from(rail.children) as HTMLElement[], reveal.rowOffsetY, reveal.stagger);
-          } else {
-            revealNodes([rail], reveal.rowOffsetY);
-          }
-        });
-
-        return () => {
-          focusTweens.clear();
-        };
+        return () => focusTweens.clear();
       });
 
-      const handleFocusIn = (event: FocusEvent) => {
+      // Rebuild only the rails when the layout crosses the breakpoint.
+      const rails = select('[data-scroll-rail]');
+      if (rails.length) {
+        const queries = { motion: MOTION_TOKENS.motionQuery, wide: MOTION_TOKENS.wideQuery };
+        media.add(queries, ({ conditions }) => {
+          // GSAP invokes this callback when *any* condition matches.
+          if (!conditions?.motion) return;
+          const targets: HTMLElement[] = [];
+          for (const rail of rails) {
+            const children = Array.from(rail.children).filter((el): el is HTMLElement => el instanceof HTMLElement);
+            const nodes = conditions.wide ? children : [rail];
+            targets.push(...nodes);
+            revealNodes(nodes, reveal.rowOffsetY, reveal.stagger);
+          }
+          return () => targets.forEach(node => focusTweens.delete(node));
+        });
+      }
+
+      const handleFocusIn = (event: Event) => {
         if (!(event.target instanceof Node)) return;
         for (const [el, tween] of focusTweens) {
           if (el.contains(event.target)) tween.progress(1);
         }
       };
-      document.addEventListener('focusin', handleFocusIn);
+      root.addEventListener('focusin', handleFocusIn);
 
       let disposed = false;
       document.fonts?.ready.then(() => {
@@ -133,12 +146,12 @@ export function ScrollChoreography({ routeKey = 'default' }: ScrollChoreographyP
 
       return () => {
         disposed = true;
-        document.removeEventListener('focusin', handleFocusIn);
+        root.removeEventListener('focusin', handleFocusIn);
         media.revert();
       };
     },
-    { dependencies: [routeKey], revertOnUpdate: true }
+    { dependencies: [routeKey, scope], revertOnUpdate: true }
   );
 
-  return <div ref={scopeRef} hidden aria-hidden="true" />;
+  return null;
 }

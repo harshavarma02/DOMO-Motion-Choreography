@@ -1,0 +1,98 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: #f7f4eb;
+  color: #20221c;
+  font: 16px Arial, sans-serif;
+}
+header {
+  height: 64px;
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 50;
+  background: #f7f4eb;
+  border-bottom: 1px solid #20221c;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 0 4vw;
+}
+header b {
+  margin-right: auto;
+}
+header button {
+  color: inherit;
+  font: inherit;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  padding: 4px;
+}
+a {
+  color: inherit;
+}
+.intro,
+footer {
+  padding: 110px 5vw 28px;
+  height: 85vh;
+}
+.intro h1 {
+  font: normal 9vw Georgia;
+  letter-spacing: -.05em;
+  margin: 20px 0;
+}
+aside {
+  height: 213px;
+  padding: 30px;
+}
+footer {
+  height: 110vh;
+}
+#exhibit {
+  scroll-margin-top: 64px;
+}
+#rail {
+  display: flex;
+  width: max-content;
+  gap: 24px;
+}
+.print {
+  width: 44vw;
+  flex: none;
+}
+.print:nth-child(2) {
+  width: 59vw;
+}
+.print:nth-child(3) {
+  width: 51vw;
+}
+.art {
+  height: clamp(160px, 42vh, 480px);
+  background:
+    #ed502b repeating-radial-gradient(
+      circle at 60% 105%,
+      transparent 0 15px,
+      #271d15 16px 22px);
+}
+.print:nth-child(2) .art {
+  background:
+    repeating-linear-gradient(
+      118deg,
+      #183d38 0 28px,
+      #b4caab 29px 39px);
+}
+.print:nth-child(3) .art {
+  background:
+    repeating-radial-gradient(
+      ellipse at 15% 50%,
+      #343797 0 12px,
+      #edcfc0 13px 27px);
+}
+@media (max-width: 759px) {
+  header {
+    font-size: 13px;
+    gap: 5px;
+  }
+}

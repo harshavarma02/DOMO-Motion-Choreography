@@ -1,4 +1,4 @@
-# What should happen when the reader stops?
+# Scroll position, progress and visible space
 
 Two readers reach the same paragraph. One dragged the scrollbar down. The other scrolled back up. Assume the layout stayed fixed. Which parts of the page should look identical?
 
@@ -49,16 +49,3 @@ If the content can reflow, cap the card at the rail width. If left alignment mat
 If the design also requires vertical scrolling to move the rail sideways, measure the resulting travel after layout. For one horizontal pixel per vertical pixel, use that distance as the vertical interval and translate from zero to its negative in pixels. Skip the effect when travel is zero. Equal progress steps miss unequal card starts. At 960 px, halfway through the original travel is 750 px, already 230 px past card two.
 
 Test Tab and Shift+Tab from outside the visible area. A fully opaque button may still be clipped. Native overflow can bring focus into view. A transformed track needs an explicit way to reach offscreen controls or a layout that keeps them accessible.
-
-## When the report is simply “lag”
-
-Keep the device, page and gesture fixed. Record the original behavior. Change one variable and predict what should disappear.
-
-| Observation | Discriminating test | What the result would mean |
-| --- | --- | --- |
-| The page keeps moving after a wheel gesture | Compare native and smoothed wheel input with the same scene. Also drag the scrollbar. | A difference confined to wheel input points toward input handling. Check for device momentum too. |
-| The page stops but a layer keeps moving | Compare actual offset, trigger progress and animation progress. Temporarily use direct scrub. | If only animation progress kept changing, investigate follow-through. Changing wheel settings would affect the whole page. |
-| The motion jumps even with direct scrub | Capture a [browser trace](https://developer.chrome.com/docs/devtools/performance/reference/) and repeat with the expensive layer disabled. | Compare missed frames, scripting, layout and paint. A shorter tween cannot recover a missed frame. |
-| A dialog scrolls but the page moves at its boundary | Test inside, at both edges and outside the dialog. Check keyboard and touch separately. | Routing input to the dialog and locking the background are separate responsibilities. |
-
-Real reports give hypotheses. In [Lenis #427](https://github.com/darkroomengineering/lenis/discussions/427) the maintainer suggested nested scroll detection for a modal. In [#431](https://github.com/darkroomengineering/lenis/discussions/431) the reporter saw better frame rates with touch synchronization but also jumps in a 3D scene. Neither case establishes a universal configuration. Reproduce the symptom on the target page before adopting a workaround.

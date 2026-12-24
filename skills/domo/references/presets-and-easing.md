@@ -1,6 +1,6 @@
 # Presets, Parameter Ranges & Easing
 
-Choose the effect from the reader's task. These example values assume room to move. Check [image coverage and trigger reachability](scroll-reasoning.md) before using them. For six items with a 0.3 s budget before the last begins, five gaps allow 0.06 s each. If the item count grows, cap the delay or show the group together.
+Choose the effect from the reader's task. These example values assume room to move. Check [image coverage and trigger reachability](../principles/geometry.md) before using them. For six items with a 0.3 s budget before the last begins, five gaps allow 0.06 s each. If the item count grows, cap the delay or show the group together.
 
 ---
 
@@ -33,13 +33,13 @@ Choose the effect from the reader's task. These example values assume room to mo
 ## 2. Reveal Hygiene: Four Rules That Prevent Broken UX
 
 ### A. Never hide above-the-fold or deep-linked content
-Before registering a `gsap.from(..., { opacity: 0 })` entrance, check its current position:
+For document scrolling, check the current position before registering a `gsap.from(..., { opacity: 0 })` entrance:
 
 ```ts
 if (element.getBoundingClientRect().top < window.innerHeight) return;
 ```
 
-If a user refreshes mid-page or opens `#experience`, every element at or above the viewport renders immediately at full opacity.
+This skips elements already at or above the viewport when setup runs. Test scroll restoration that happens later. For a nested scroller, measure against its visible bounds and configure the trigger's scroller consistently. A selector scope alone does neither.
 
 Use `start: 'clamp(top 92%)'` for below-fold entrances so the last item can reveal even on short pages.
 
@@ -65,6 +65,8 @@ const handleFocusIn = (event: FocusEvent) => {
   }
 };
 ```
+
+**When focus stays in the input.** In a search dialog, arrow to a result outside the visible list. If the input uses `aria-activedescendant`, the active option can change without a new `focusin`. Disable just the row reveal and try again. If the option remains clipped, check the list's own scroll offset. Keep options visible by default and bring the active option into view when selection moves, as in the [WAI combobox example](https://www.w3.org/WAI/ARIA/apg/patterns/combobox/examples/combobox-autocomplete-list/).
 
 ### D. Keep mobile horizontal rails whole
 For an `overflow-x: auto; scroll-snap-type: x mandatory` rail on narrow screens, **never** stagger individual cards inside it with `opacity: 0` — users swiping sideways could briefly see a blank card. Reveal the entire rail container as one unit on mobile, and cascade individual items only on desktop grid layouts.

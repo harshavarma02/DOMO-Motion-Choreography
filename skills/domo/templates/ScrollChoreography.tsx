@@ -12,13 +12,13 @@ const { scrub, parallax, reveal } = MOTION_TOKENS;
 export interface ScrollChoreographyProps {
   /** Pass a route or view key to re-scope triggers cleanly on SPA navigation. */
   routeKey?: string;
-  /** Limit selectors to a mounted container. Omit for one page-wide instance. */
+  /** Limits selectors only. Triggers and visibility checks still use the viewport. */
   scope?: RefObject<HTMLElement | null>;
 }
 
 /**
- * Drop-in scroll choreography scaffold using data attributes so motion stays
- * decoupled from styling class names.
+ * Document-scroll example. Keep options in nested listboxes out of these
+ * reveals. An aria-activedescendant change need not fire focusin on the row.
  *
  * Suggested attributes in your JSX:
  *   - data-hero-section / data-hero-copy / data-hero-visual

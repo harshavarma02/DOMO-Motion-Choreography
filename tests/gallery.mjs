@@ -1,4 +1,4 @@
-// Native baseline for the worked gallery in references/scroll-reasoning.md.
+// Native baseline for the worked gallery in principles/geometry.md.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { chromium } from 'playwright';

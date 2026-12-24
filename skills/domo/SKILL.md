@@ -9,6 +9,19 @@ Start with the person using the page. What should they be able to follow, compar
 
 Inspect the existing page before choosing a library. For a bug, reproduce the symptom and identify an observation that could disprove your explanation. If you cannot reproduce it, distinguish a hypothesis from a finding.
 
+**Check what the destination means.** A link can be visible while the print it names is offscreen. Compare [arriving from a fresh URL and changing layout in place](judgment/decisions.md#what-should-still-be-in-view). Use the reader's task to decide what must stay together.
+
+## Where is the uncertainty?
+
+Follow the link that could change the decision. For a straightforward task, the existing implementation may already answer it.
+
+| Layer | Question | Start here |
+| --- | --- | --- |
+| Principles | What must the reader follow, and what can the page actually show? | [Intent and perception](principles/intent-and-perception.md) · [Geometry](principles/geometry.md) · [Browser rendering](principles/rendering.md) |
+| Existing expertise | Has the browser or a library already solved this? | [Standards, GSAP helpers and design research](expertise/sources.md) |
+| Engineering judgment | Which assumption changes the choice? | [Compare alternatives on the same page](judgment/decisions.md) |
+| Evidence | What was observed, and what would disprove the diagnosis? | [Developer reports, experiments and limits](evidence/cases.md) |
+
 ## Should the same scroll position show the same frame?
 
 Assume the layout is unchanged. Approach the same spot from both directions, then jump there with a link.
@@ -18,8 +31,6 @@ Assume the layout is unchanged. Approach the same spot from both directions, the
 - **No, the event already happened.** A one-time entrance can finish and stay finished. Focus, direct links and restored scroll positions should reveal the content immediately.
 
 If the user only needs feedback on hover, press or focus, the interaction itself supplies the state. A CSS transition may be enough.
-
-For ambiguous timing, geometry or performance problems, see [the worked examples](references/scroll-reasoning.md). For a clipped rail or an unreachable snap point, [check which positions are possible](references/scroll-reasoning.md#can-the-last-card-fit-and-align).
 
 ## Where does the behavior come from?
 
@@ -33,7 +44,7 @@ For ambiguous timing, geometry or performance problems, see [the worked examples
 
 ## Check the decision against the source
 
-Start with the project's existing solution. If it already meets the reader's needs, preserve it. For a new decision, use [the source guide](references/sources.md) to find the relevant explanation or existing helper. If GreenSock's official skills are available, use the relevant one for GSAP implementation. DOMO also works without them.
+Start with the project's existing solution. If it already meets the reader's needs, preserve it. If GreenSock's official skills are available, use the relevant one for GSAP implementation. DOMO also works without them.
 
 Check version-sensitive behavior against the installed package and primary docs. Test the assumption most likely to break when the content, device or layout changes. If a source is unavailable, identify what still needs verification.
 

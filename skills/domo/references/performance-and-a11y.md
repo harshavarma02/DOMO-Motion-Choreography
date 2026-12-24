@@ -64,7 +64,7 @@ Test applicable behavior in a real browser (and ideally one physical phone) befo
 - [ ] **Position-linked effects:** Sample transforms/CSS vars at `0 → mid → end → 0` and verify exact return to rest values.
 - [ ] **If using the Lenis handoff class:** Confirm `smooth-scroll-active` stays present on `<html>` **before, during, and after** wheel scrolling (verify Lenis didn't strip it).
 - [ ] **Deep link reload:** Load `/#lower-section` directly; confirm nothing sits blank at `opacity: 0`.
-- [ ] **Keyboard navigation:** Tab through every section; confirm focused items fast-forward immediately and inactive sticky layers carry `inert`.
+- [ ] **Keyboard navigation:** Tab in both directions. Check that focus stays visible when layers change. In composite widgets, [test arrow keys](presets-and-easing.md#c-fast-forward-on-keyboard-focus) while focus stays in the input.
 - [ ] **Reduced motion:** Toggle OS/DevTools `prefers-reduced-motion: reduce`; confirm instant readable layout with zero scroll hijack.
 - [ ] **Mobile `390px`:** Confirm zero horizontal page overflow, native vertical inertia, smooth horizontal swipe on any `scroll-snap` strips, and no jumps when browser chrome collapses.
 - [ ] **Console & media:** Zero runtime console errors, clean unmount with zero leaked ticker callbacks or observers.

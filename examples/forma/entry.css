@@ -1,0 +1,45 @@
+html { --ink:#20221c; --accent:#ce3f19; --gutter:5vw }
+header { padding-inline:var(--gutter) }
+header b { font-size:clamp(16px,1.6vw,26px); letter-spacing:-.06em }
+header button { font-size:14px; min-height:40px }
+a,button { text-underline-offset:5px }
+a:hover,button:hover { color:#9a3012 }
+:focus-visible { outline:2px solid #35379a; outline-offset:3px }
+a { scroll-margin-block:82px 16px }
+.intro { min-height:350px; display:flex; flex-direction:column; align-items:start; justify-content:center; padding-top:64px }
+.intro p { font:12px monospace; text-transform:uppercase; letter-spacing:.14em }
+.intro p::before { content:''; display:inline-block; width:10px; height:10px; background:var(--accent); margin-right:12px; border-radius:50% }
+.intro h1 { font-size:clamp(44px,10vw,160px); letter-spacing:-.065em; margin:6px 0 32px }
+aside { font:italic clamp(24px,3vw,42px)/1.05 Georgia,serif }
+#stage { border-block:1px solid; padding:32px var(--gutter) }
+#stage h2,.print h3 { margin:0; font:normal clamp(34px,min(5.4vw,8.6vh),88px)/1.04 Georgia,serif; letter-spacing:-.055em }
+#meter { display:none }
+#window { margin-top:26px }
+#rail { counter-reset:plate }
+.print { display:grid; grid-template-columns:1fr auto; align-items:center; counter-increment:plate; padding-bottom:8px }
+.art { grid-column:1/-1; margin-bottom:10px }
+.print h3 { font-size:clamp(26px,3vw,48px) }
+.print h3::before { content:counter(plate,decimal-leading-zero); font:12px monospace; vertical-align:top; display:inline-block; padding:4px 12px 0 0; letter-spacing:0 }
+.print a { display:inline-flex; align-items:center; gap:8px; min-height:44px; font-size:14px; margin-inline-end:6px }
+.print a { text-decoration:none }
+.print a span { text-decoration:underline; text-underline-offset:5px }
+.print a::after { content:'↗'; color:var(--accent); font-size:18px }
+@media (min-width:760px) and (min-height:620px) and (prefers-reduced-motion:no-preference) {
+  #stage { position:sticky; top:64px; height:calc(100vh - 64px); display:grid; grid-template-columns:auto 1fr; align-items:center; align-content:center; gap:4vh 5vw; padding-block:0 }
+  #meter { display:block; height:4px; background:#d5d2c9 }
+  #fill { height:100%; background:var(--accent); transform-origin:left; transform:scaleX(0) }
+  #window { grid-column:1/-1; min-width:0; overflow:clip; margin:0 }
+  .art { height:min(49vh,540px); margin-bottom:16px }
+  .print a::after { transition:transform 160ms ease-out }
+  .print a:is(:hover,:focus-visible)::after { transform:translate(2px,-2px) }
+}
+@media (width < 760px), (height < 620px), (prefers-reduced-motion:reduce) {
+  #rail { flex-direction:column; width:100% }
+  #rail .print { width:100% }
+  .art { height:clamp(112px,min(64vw,100vh - 164px),490px) }
+}
+@media (max-width:460px) {
+  header { gap:4px; padding-inline:3vw }
+  header button { font-size:12px }
+  header b { font-size:15px }
+}

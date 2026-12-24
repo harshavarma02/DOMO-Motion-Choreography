@@ -28,8 +28,12 @@ An example may assume a full-window panel or equal card widths. Check units agai
 
 ## Which parts of an example transfer?
 
+For a group entrance, [Emil Kowalski’s choreography guide](https://github.com/emilkowalski/skills/blob/main/skills/choreograph/SKILL.md) asks what should lead and what can stay still. Try interrupting it halfway. The next action should still work. For a stutter, the [performance guide](https://github.com/emilkowalski/skills/blob/main/skills/animation-performance/SKILL.md) gives a separate diagnostic process.
+
+If the design calls for wheel smoothing, consult [the Lenis authors’ integration guide](https://github.com/darkroomengineering/lenis/blob/main/skills/lenis/SKILL.md). Identify the callback that already advances the instance before adding a ticker. For native alternatives, compare [Chrome’s scrollytelling guide](https://github.com/GoogleChrome/modern-web-guidance/blob/main/skills/modern-web-guidance/guides/ui-behaviors/scrollytelling.md), especially its feature detection and fallback examples.
+
 [Meng To’s cinematic storytelling examples](https://github.com/MengTo/Skills/blob/main/agent-skills/web-design/cinematic-scroll-storytelling/SKILL.md) offer visual ideas. A settling backdrop can work behind stationary copy. Applying the same settling time to a cursor-aligned annotation can separate it from its target. Keep the visual idea only where the relationship still holds.
 
-For custom pointer damping, [Rory Driscoll derives the exponential response](https://www.rorydriscoll.com/2016/03/07/frame-rate-independent-damping-using-lerp/). His decay rate λ equals 1 / τ in [the phase example](sticky-storytelling.md). With time measured in milliseconds, τ = 95 ms means λ = 1/95 per millisecond. Check that two half-steps equal one full step for a fixed target. This model does not specify how a library implements numeric scrub.
+For custom pointer damping, [Rory Driscoll derives the exponential response](https://www.rorydriscoll.com/2016/03/07/frame-rate-independent-damping-using-lerp/). His decay rate λ equals 1 / τ in [the phase example](../references/sticky-storytelling.md). With time measured in milliseconds, τ = 95 ms means λ = 1/95 per millisecond. Check that two half-steps equal one full step for a fixed target. This model does not specify how a library implements numeric scrub.
 
 If sources disagree, isolate the disputed behavior in the installed version. State the example’s assumptions, the observed result and the decision it changes. A reported workaround is a useful experiment only when its conditions resemble the current page.

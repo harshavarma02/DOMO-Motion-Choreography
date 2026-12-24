@@ -70,10 +70,7 @@ export function storyState(progress: number) {
 }
 ```
 
-Because the function is pure and stateless:
-- **Forward and backward scrolling are mathematically identical.**
-- Jumping directly to `progress = 0.82` renders the exact same frame as scrolling there slowly.
-- You can unit-test every boundary (`0`, transitions, `1`, out-of-range inputs) in milliseconds with `node --test` (see `tests/phase-math.test.mjs`).
+Jumping to `progress = 0.82` returns the same target values as scrolling there slowly in either direction. [Unit tests](https://github.com/harshavarma02/DOMO-Motion-Choreography/blob/59bf719ee01dc293cf66e3b50e73a41063e48570/tests/phase-math.test.mjs) check the math. Whether the browser presents that frame on time is a [separate question](../principles/rendering.md).
 
 ---
 
